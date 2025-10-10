@@ -26,7 +26,7 @@ export class RolesGuard implements CanActivate {
     )?.toUpperCase() as Role | undefined;
 
     if (!roleHeader || !allowed.includes(roleHeader)) {
-      throw new ForbiddenException('Insufficient role');
+      throw new ForbiddenException('You do not have permission');
     }
     return true;
   }
