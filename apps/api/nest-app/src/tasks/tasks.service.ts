@@ -36,7 +36,9 @@ export class TasksService {
     q: ListTasksQuery
   ) {
     const where: any = {};
-    if (q.org) where.organization = { id: q.org };
+    const orgId = q.org ?? ctx.orgId;
+    if (orgId) where.organization = { id: orgId };
+
     if (q.status) where.status = q.status;
     if (q.category) where.category = q.category;
 
@@ -57,7 +59,6 @@ export class TasksService {
       take: limit,
       skip: offset,
     };
-
     const [rows, total] = await this.tasks.findAndCount(options);
     return { data: rows, total, limit, offset };
   }

@@ -20,12 +20,14 @@ import {
 import { RolesAllowed } from '../../../../../libs/auth/decorator/roles.decorator';
 import { RolesGuard } from '../../../../../libs/auth/guards/roles.guard';
 import { Role } from '../../../../../libs/data/roles';
+import { JwtAuthGuard } from '../auth/jwt.guard';
 
 function orgScopedQuery(q: ListTasksQuery, headers: Record<string, any>) {
   if (!q.org && headers['x-org-id']) q.org = String(headers['x-org-id']);
   return q;
 }
 
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('tasks')
 @UseGuards(RolesGuard)
 export class TasksController {
