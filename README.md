@@ -1,5 +1,21 @@
 # Welcome to Samirs TurboVets Assesment
 
+# Project Overview
+
+TurboVets is a full-stack task management system designed to manage teams, organizations, and user roles under one roof.
+It’s built with an Nx monorepo, featuring a NestJS backend and an Angular frontend, and demonstrates how to implement role-based access control (RBAC), JWT authentication, and multi-organization hierarchy — all using TypeScript end-to-end.
+
+The goal of this project is to showcase how a modern full-stack application can be structured for scalability, security, and clarity, while still keeping things approachable for a developer test or learning exercise.
+It focuses on:
+
+Clean modular design with shared libraries (libs/data, libs/auth)
+
+Secure, role-aware API endpoints for tasks and users
+
+Real authentication with JWT (no mock users)
+
+Clear API documentation via Swagger
+
 # Architecture Overview
 
 This project uses an Nx integrated monorepo to manage multiple apps and shared libraries.
@@ -41,6 +57,9 @@ To start the whole app run this command - npm run start:dev
 The server will start
 Backend - http://localhost:4500/api
 Frontend -
+
+## 4. API Docs
+
 Swagger API Docs - http://localhost:4500/api/docs
 
 # Access Control Implementation
