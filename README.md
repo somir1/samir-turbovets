@@ -41,12 +41,12 @@ Owners/Admins can manage tasks across their org + child orgs.
 
 Create a .env file in the root directory:
 
-PORT=4500
-JWT_SECRET=
-JWT_EXPIRES=1d
-Database
-DB_TYPE=sqlite
-DB_NAME=dev.sqlite
+-PORT=4500
+-JWT_SECRET=
+-JWT_EXPIRES=1d
+-Database
+-DB_TYPE=sqlite
+-DB_NAME=dev.sqlite
 
 ## 3.Commands
 
