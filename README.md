@@ -33,9 +33,9 @@ Owners/Admins can manage tasks across their org + child orgs.
 
 ## 1. Clone and Install
 
-git clone <repo-url>
-cd samir-turbovets
-npm install
+- git clone (https://github.com/somir1/samir-turbovets.git)
+- cd samir-turbovets
+- npm install
 
 ## 2.Environment Variables
 
