@@ -5,9 +5,16 @@ import { ConfigModule } from '../config/config.module';
 import { DatabaseModule } from '../database/database.module';
 import { EntitiesModule } from '../entities/entities.module';
 import { TasksModule } from '../tasks/tasks.module';
+import { UserModule } from '../user/user.module';
 
 @Module({
-  imports: [ConfigModule, DatabaseModule, EntitiesModule, TasksModule],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    EntitiesModule,
+    TasksModule,
+    UserModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

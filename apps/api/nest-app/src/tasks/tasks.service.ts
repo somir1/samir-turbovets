@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindManyOptions } from 'typeorm';
 import { Task } from '../entities/task.entity';
@@ -9,6 +13,9 @@ import {
   ListTasksQuery,
   TaskStatus,
 } from '../../../../../libs/data/tasks-dto';
+import { Role } from '@data';
+
+type RequestCtx = { userId: string; orgId?: string; role?: Role };
 
 @Injectable()
 export class TasksService {
@@ -24,7 +31,10 @@ export class TasksService {
     return org;
   }
 
-  async list(q: ListTasksQuery) {
+  async list(
+    ctx: { userId: string; orgId?: string; role?: Role },
+    q: ListTasksQuery
+  ) {
     const where: any = {};
     if (q.org) where.organization = { id: q.org };
     if (q.status) where.status = q.status;
@@ -52,34 +62,71 @@ export class TasksService {
     return { data: rows, total, limit, offset };
   }
 
-  async create(dto: CreateTaskDto) {
-    const org = dto.organizationId
-      ? await this.orgs.findOne({ where: { id: dto.organizationId } })
-      : await this.ensureDefaultOrg();
-    if (!org) throw new NotFoundException('Organization not found');
+  async create(ctx: RequestCtx, dto: CreateTaskDto) {
+    const targetOrg =
+      (dto.organizationId &&
+        (await this.orgs.findOne({ where: { id: dto.organizationId } }))) ||
+      (ctx.orgId && (await this.orgs.findOne({ where: { id: ctx.orgId } }))) ||
+      (await this.ensureDefaultOrg());
+
+    if (!targetOrg) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    if (ctx.orgId && targetOrg.id !== ctx.orgId) {
+      throw new ForbiddenException('Cross-organization create not allowed');
+    }
 
     const task = this.tasks.create({
       title: dto.title,
       description: dto.description,
       category: dto.category,
       status: dto.status ?? TaskStatus.TODO,
-      organization: org,
-      createdByUserId: 'no user',
+      organization: targetOrg,
+      createdByUserId: ctx.userId || 'Default User',
     });
+
     return this.tasks.save(task);
   }
 
-  async update(id: string, dto: UpdateTaskDto) {
-    const existing = await this.tasks.findOne({ where: { id } });
+  async update(
+    ctx: { userId: string; orgId?: string; role?: Role },
+    id: string,
+    body: UpdateTaskDto
+  ) {
+    const existing = await this.tasks.findOne({
+      where: { id },
+      relations: ['organization'],
+    });
+
     if (!existing) throw new NotFoundException('Task not found');
-    await this.tasks.update(id, dto);
-    return this.tasks.findOneByOrFail({ id });
+
+    const taskOrgId = existing.organization?.id;
+    if (!ctx.orgId || ctx.orgId !== taskOrgId) {
+      throw new ForbiddenException('Cross-organization update not allowed');
+    }
+
+    Object.assign(existing, body);
+    await this.tasks.save(existing);
+    return existing;
   }
 
-  async remove(id: string) {
-    const existing = await this.tasks.findOne({ where: { id } });
+  async remove(
+    ctx: { userId: string; orgId?: string; role?: Role },
+    id: string
+  ) {
+    const existing = await this.tasks.findOne({
+      where: { id },
+      relations: ['organization'],
+    });
     if (!existing) throw new NotFoundException('Task not found');
+
+    const taskOrgId = existing.organization?.id;
+    if (!ctx.orgId || ctx.orgId !== taskOrgId) {
+      throw new ForbiddenException('Cross-organization delete not allowed');
+    }
+
     await this.tasks.delete(id);
-    return `Task with ID ${id} has been deleted`;
+    return { ok: true };
   }
 }
