@@ -16,6 +16,11 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@desktop/source"]
+    "customConditions": ["@desktop/source"],
+    "baseUrl": ".",
+    "paths": {
+      "@data": ["libs/data/index.ts"],
+      "@data/*": ["libs/data/*"]
+    }
   }
 }

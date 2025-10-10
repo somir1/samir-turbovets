@@ -6,8 +6,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     TypeOrmModule.forRoot({
       type: 'sqlite',
       database: process.env.DB_FILE || 'apps/api/nest-app/dev.sqlite',
-      autoLoadEntities: true, // picks up @Entity() automatically
-      synchronize: true, // dev-only; fine for take-home
+      autoLoadEntities: true,
+      synchronize: true,
       logging: false,
     }),
   ],

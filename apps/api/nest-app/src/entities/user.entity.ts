@@ -1,5 +1,5 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { UserOrgRole } from './user-org-role.entity';
+import { UserOrgRole } from './role.entity';
 
 @Entity()
 export class User {

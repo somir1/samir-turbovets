@@ -7,12 +7,8 @@ import {
 } from 'typeorm';
 import { User } from './user.entity';
 import { Organization } from './organization.entity';
-
-export enum Role {
-  OWNER = 'OWNER',
-  ADMIN = 'ADMIN',
-  VIEWER = 'VIEWER',
-}
+// import { Role } from '@data';
+import { Role } from '../../../../../libs/data/roles';
 
 @Entity()
 @Unique(['user', 'organization'])
@@ -26,6 +22,6 @@ export class UserOrgRole {
   @ManyToOne(() => Organization, { eager: true })
   organization!: Organization;
 
-  @Column({ type: 'enum', enum: Role })
+  @Column({ type: 'simple-enum', enum: Role })
   role!: Role;
 }
