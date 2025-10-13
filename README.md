@@ -1,101 +1,98 @@
 # Welcome to Samirs TurboVets Assesment
 
-# Project Overview
+## Project Overview
 
-TurboVets is a full-stack task management system designed to manage teams, organizations, and user roles under one roof.
-It’s built with an Nx monorepo, featuring a NestJS backend and an Angular frontend, and demonstrates how to implement role-based access control (RBAC), JWT authentication, and multi-organization hierarchy — all using TypeScript end-to-end.
+TurboVets is a full-stack task management system built to demonstrate secure, modular architecture with real authentication and role-based access control (RBAC).
 
-The goal of this project is to showcase how a modern full-stack application can be structured for scalability, security, and clarity, while still keeping things approachable for a developer test or learning exercise.
-It focuses on:
+It’s structured as an Nx monorepo featuring a NestJS backend and an Angular frontend (frontend in progress).
+The focus of this project is to show how a modern full-stack app can be built with:
 
-Clean modular design with shared libraries (libs/data, libs/auth)
-
-Secure, role-aware API endpoints for tasks and users
-
-Real authentication with JWT (no mock users)
-
-Clear API documentation via Swagger
+    - Clean modular design using shared libraries (libs/data, libs/auth)
+    - Secure, role-aware APIs for users, organizations, and tasks
+    - Real JWT authentication (no mock users)
+    - Role-based access control (RBAC) via custom guards and decorators
+    - Scalable, testable architecture with TypeScript end-to-end
 
 # Architecture Overview
 
-This project uses an Nx integrated monorepo to manage multiple apps and shared libraries.
+The project uses an Nx integrated monorepo to keep the backend, frontend, and shared logic under one roof.
 
-Nx provides consistent tooling, shared build pipelines, and easy dependency management across frontend and backend.
-It’s ideal for large full-stack projects that share types, validation, and logic.
+# Organizations
 
-#Organizations
+Each user belongs to an organization, and organizations support a simple two-level hierarchy (parent → child).
+Role access is scoped by organization
 
-Each user belongs to one organization.
-Organizations can have child orgs (2-level hierarchy).
-Owners/Admins can manage tasks across their org + child orgs.
+| Role       | Permissions                                             |
+| ---------- | ------------------------------------------------------- |
+| **Owner**  | Full access to all org data; can manage admins/viewers. |
+| **Admin**  | Create, edit, and delete tasks within their org.        |
+| **Viewer** | Read-only access to tasks in their org.                 |
 
 # Setup
 
-## 1. Clone and Install
+## Clone and Install
 
 - git clone (https://github.com/somir1/samir-turbovets.git)
 - cd samir-turbovets
 - npm install
 
-## 2.Environment Variables
+## Environment Variables
 
 Create a .env file in the root directory:
 
 - PORT=4500
-- JWT_SECRET=
 - JWT_EXPIRES=1d
 - Database
 - DB_TYPE=sqlite
 - DB_NAME=dev.sqlite
 
-## 3.Commands
+## Commands
 
-To start the back end run this command - npm run start:api
-To start the front end run this command - npm run start:dashboard
-To start the whole app run this command - npm run start:dev
+- To start the back end run this command - npm run start:api
+- To start the front end run this command - npm run start:dashboard
+- To start the whole app run this command - npm run start:dev
 
 The server will start
 
 - Backend - http://localhost:4500/api
-- Frontend -
+- Frontend - (To be added)
 
-## 4. API Docs
+# API Docs
 
 Swagger API Docs - http://localhost:4500/api/docs
 
 # Access Control Implementation
 
-## Roles
+    - Authentication is handled through JWT tokens using Nest’s @nestjs/jwt and Passport strategy.
+    - /auth/login → Logs in a seeded user (Owner, Admin, or Viewer)
+    - Each API request must include a valid Bearer token.
+    - Guards:
+        - JwtAuthGuard verifies the token.
+        - RolesGuard checks if the user has the required role.
 
-| Role       | Permissions                                              |
-| ---------- | -------------------------------------------------------- |
-| **Owner**  | Full access to all org data (can manage admins/viewers). |
-| **Admin**  | Create/edit/delete tasks within their org.               |
-| **Viewer** | Read-only access to tasks in their org.                  |
+# Future Enhancements
 
-## Data Model Explanation
+## Role & Permission Expansion
 
-| Entity           | Description                                                               |
-| ---------------- | ------------------------------------------------------------------------- |
-| **User**         | Stores credentials and role memberships.                                  |
-| **Organization** | Supports 2-level hierarchy (parent/child).                                |
-| **UserOrgRole**  | Joins users to organizations with assigned roles.                         |
-| **Task**         | Represents user-created tasks with category, status, and org association. |
-| **AuditLog**     | Records actions for accountability.                                       |
+- Introduce an permissions for Better control (e.g. canDelete, canApprove).
+- Role inheritance logic for nested orgs.
 
-# Future Considerations
+## Production Security
 
-## Role & Permission Enhancements
-
-- Role & Permission Enhancements
-- Add permission table for fine-grained actions (e.g., canDelete, canApprove).
-
-## Production-Ready Security
-
-- Refresh token rotation & blacklisting.
-- CSRF protection for frontend clients.
-- Rate limiting and request signing for APIs.
+- JWT refresh token rotation
+- CSRF protection for frontend clients
+- Rate limiting and request signing for APIs
 
 ## Scaling & Performance
 
-- Migrate SQLite → PostgreSQL.
+- Migrate from SQLite to PostgreSQL
+- Add caching layer for role and org lookups
+- Implement full audit logging
+
+## Development Notes
+
+- Had some Nx and NestJS setup issues early on mainly around TypeScript module compatibility. Once fixed, the rest slowly came together.
+- Roles and authentication are real, not mocked tested via Postman.
+- The frontend was put on pause to focus on a secure backend within the 8 hour limit.
+- If I had more time, I would have added tests, fine tune our swagger api docs, and finalized the organization hierarchy logic to make it somewhat production ready.
+- During my free time i will work on this project to get this to where I originally inteded to be.

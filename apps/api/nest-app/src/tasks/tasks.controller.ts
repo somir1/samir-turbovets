@@ -39,7 +39,7 @@ function orgScopedQuery(q: ListTasksQuery, headers: Record<string, any>) {
 }
 
 @ApiTags('tasks')
-@ApiBearerAuth('bearer') // matches the name you used in DocumentBuilder.addBearerAuth()
+@ApiBearerAuth('bearer')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('tasks')
 export class TasksController {
